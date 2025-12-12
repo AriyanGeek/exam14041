@@ -1,0 +1,17 @@
+FROM golang:1.24-alpine AS build
+
+WORKDIR /app
+
+# copy ONLY go.mod if go.sum does not exist
+COPY go.mod ./
+RUN go mod download
+
+COPY . .
+RUN go build -o api .
+
+FROM alpine:latest
+WORKDIR /app
+COPY --from=build /app/api .
+
+EXPOSE 8080
+CMD ["./api"]
